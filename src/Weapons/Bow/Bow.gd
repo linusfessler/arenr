@@ -4,7 +4,7 @@ extends Node2D
 const Arrow = preload("res://src/Attacks/Arrow/Arrow.tscn")
 
 export var arrow_speed = 250
-export var collision_exception_seconds = 0.1
+#export var collision_exception_seconds = 0.1
 
 onready var audio_stream_player = $AudioStreamPlayer
 onready var animated_sprite = $AnimatedSprite
@@ -25,18 +25,18 @@ func _input(event):
 		arrow.velocity = arrow_speed * direction
 		
 		# Disable collision with player
-		arrow.add_collision_exception_with(get_parent())
+#		arrow.add_collision_exception_with(get_parent())
 		
 		# Add arrow
 		get_tree().get_root().add_child(arrow)
 		
 		# Wait
-		yield(get_tree().create_timer(collision_exception_seconds), "timeout")
+#		yield(get_tree().create_timer(collision_exception_seconds), "timeout")
 		
 		# If not despawned yet
-		if is_instance_valid(arrow):
+#		if is_instance_valid(arrow):
 			# Enable collision with player
-			arrow.remove_collision_exception_with(get_parent())
+#			arrow.remove_collision_exception_with(get_parent())
 
 
 func _physics_process(delta):
