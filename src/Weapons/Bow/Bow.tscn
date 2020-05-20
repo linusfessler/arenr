@@ -11,6 +11,6 @@ script = ExtResource( 1 )
 stream = ExtResource( 2 )
 
 [node name="AnimatedSprite" type="AnimatedSprite" parent="."]
-position = Vector2( 10.2347, 0.118011 )
+position = Vector2( 14, 0.118 )
 rotation = -2.35619
 frames = ExtResource( 3 )

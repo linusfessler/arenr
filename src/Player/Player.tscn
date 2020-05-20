@@ -8,6 +8,7 @@
 extents = Vector2( 12.8744, 14.2151 )
 
 [node name="Player" type="KinematicBody2D"]
+collision_layer = 3
 script = ExtResource( 2 )
 
 [node name="Camera2D" type="Camera2D" parent="."]
@@ -19,6 +20,7 @@ smoothing_speed = 2.0
 position = Vector2( -1.4714, -4.99512 )
 frames = ExtResource( 1 )
 animation = "idle"
+frame = 2
 playing = true
 offset = Vector2( 2, -9 )
 
@@ -28,7 +30,7 @@ scale = Vector2( 0.5, 0.595 )
 shape = SubResource( 1 )
 
 [node name="Bow" parent="." instance=ExtResource( 3 )]
-position = Vector2( 0, -6 )
+position = Vector2( 0, -9.837 )
 
 [node name="Bars" type="Control" parent="."]
 margin_left = -16.0

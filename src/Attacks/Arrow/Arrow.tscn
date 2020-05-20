@@ -7,7 +7,9 @@
 [sub_resource type="CircleShape2D" id=1]
 
 [node name="Arrow" type="KinematicBody2D"]
+collision_layer = 2
 script = ExtResource( 2 )
+lifetime_in_seconds = 10
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 stream = ExtResource( 3 )
