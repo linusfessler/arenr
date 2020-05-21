@@ -4,62 +4,103 @@ extends Node2D
 export var port = 4242
 export var max_player = 8
 
-#var player_infos = {}
-#var player_info = { name = "Linus" }
+var LobbyPlayer = preload("res://src/Lobby/LobbyPlayer.tscn")
+
+onready var player_list = $CenterContainer/Lobby/PlayerList
 
 
 func _ready():
-	get_node("CenterContainer/VBoxContainer/HostButton").connect("pressed", self, "_on_HostButton_pressed")
-	get_node("CenterContainer/VBoxContainer/JoinButton").connect("pressed", self, "_on_JoinButton_pressed")
-	
-	get_tree().connect("network_peer_connected", self, "_player_connected")
-	get_tree().connect("network_peer_disconnected", self, "_player_disconnected")
-	get_tree().connect("connected_to_server", self, "_connected_ok")
-	get_tree().connect("connection_failed", self, "_connected_fail")
-	get_tree().connect("server_disconnected", self, "_server_disconnected")
+	get_tree().connect("network_peer_connected", self, "_on_network_peer_connected")
+	get_tree().connect("network_peer_disconnected", self, "_on_network_peer_disconnected")
+	get_tree().connect("connected_to_server", self, "_on_connected_to_server")
+	get_tree().connect("connection_failed", self, "_on_connection_failed")
+	get_tree().connect("server_disconnected", self, "_on_server_disconnected")
+
+
+func _enter_lobby():
+	$CenterContainer/Entry.visible = false
+	$CenterContainer/Lobby.visible = true
+
+
+func _exit_lobby():
+	$CenterContainer/Entry.visible = true
+	$CenterContainer/Lobby.visible = false
 
 
 func _on_HostButton_pressed():
-	print("Host")
 	var peer = NetworkedMultiplayerENet.new()
 	peer.create_server(port, max_player)
 	get_tree().network_peer = peer
+	
+	_enter_lobby()
+	_create_player(peer.get_unique_id())
 
 
 func _on_JoinButton_pressed():
-	print("Join")
 	var peer = NetworkedMultiplayerENet.new()
 	peer.create_client("127.0.0.1", port)
 	get_tree().network_peer = peer
 
 
-func _player_connected(id):
-	print("Player connected " + id)
-	# Called on both clients and server when a peer connects. Send my info to it.
-	#rpc_id(id, "register_player", my_info)
+# Called on server for all clients, called on clients for server and self
+func _on_network_peer_connected(peer_id):
+	if get_tree().is_network_server():
+		rpc_id(peer_id, "_init_players", Game.players)
+		rpc("_create_player", peer_id)
 
 
-func _player_disconnected(id):
-	print("Player disconnected " + id)
-	#player_info.erase(id) # Erase player from info.
+func _on_PlayerNameInput_text_changed(player_name):
+	var peer_id = get_tree().get_network_peer().get_unique_id()
+	var player = Game.players[peer_id];
+	player.name = player_name
+	rpc("_update_player", player)
 
 
-func _connected_ok():
-	print("Connected to server")
+# Called on clients and server
+func _on_network_peer_disconnected(peer_id):
+	Game.players.erase(peer_id)
+	_render()
 
 
-func _server_disconnected():
-	print("Kicked from server")
+# Called on clients
+func _on_connected_to_server():
+	_enter_lobby()
 
 
-func _connected_fail():
+# Called on clients
+func _on_connection_failed():
 	print("Couldn't connect to server")
 
 
-remote func register_player(info):
-	# Get the id of the RPC sender.
-	var id = get_tree().get_rpc_sender_id()
-	# Store the info
-#	player_infos[id] = info
+# Called on clients
+func _on_server_disconnected():
+	_exit_lobby()
 
-	# Call function to update lobby UI here
+
+remotesync func _create_player(peer_id):
+	Game.players[peer_id] = {
+		name = str(peer_id)
+	}
+	_render()
+
+
+remote func _init_players(players):
+	Game.players = players
+	_render()
+
+
+remotesync func _update_player(player):
+	var peer_id = get_tree().get_rpc_sender_id()
+	Game.players[peer_id] = player
+	_render()
+
+
+func _render():
+	for lobby_player in player_list.get_children():
+		lobby_player.queue_free()
+	
+	for peer_id in Game.players.keys():
+		var player = Game.players[peer_id]
+		var lobby_player = LobbyPlayer.instance()
+		lobby_player.text = player.name
+		player_list.add_child(lobby_player)
