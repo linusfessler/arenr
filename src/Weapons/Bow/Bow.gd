@@ -38,9 +38,10 @@ func _input(event):
 #			arrow.remove_collision_exception_with(get_parent())
 
 
-# TODO: sync rotation
 func _process(delta):
-	look_at(get_global_mouse_position())
+	if is_network_master():
+		look_at(get_global_mouse_position())
+		rpc("_sync_rotation", rotation)
 
 
 remotesync func _spawn_arrow(global_position, rotation, velocity):
@@ -51,3 +52,8 @@ remotesync func _spawn_arrow(global_position, rotation, velocity):
 	arrow.velocity = velocity
 	
 	get_tree().get_root().add_child(arrow)
+
+
+remote func _sync_rotation(new_rotation):
+	rotation = new_rotation
+	
