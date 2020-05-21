@@ -9,9 +9,17 @@ var _angular_velocity = deg2rad(angular_velocity_in_degrees)
 
 
 func _ready():
+	# TODO: detect collision only on server
 	connect("body_entered", self, "_body_entered")
 	yield(get_tree().create_timer(lifetime_in_seconds), "timeout")
 	call_deferred("queue_free")
+
+
+func _physics_process(delta):
+	velocity.y += Gravity.VALUE
+	rotation = velocity.angle()
+#	rotation = lerp_angle(rotation, velocity.angle(), _angular_velocity * delta)
+	position += velocity * delta
 
 
 func _body_entered(body):
@@ -25,10 +33,3 @@ func _body_entered(body):
 	global_position = temp
 #	$AnimationPlayer.play("explode")
 #	yield($AnimationPlayer, "animation_finished")
-
-
-func _physics_process(delta):
-	velocity.y += Gravity.VALUE
-	rotation = velocity.angle()
-#	rotation = lerp_angle(rotation, velocity.angle(), _angular_velocity * delta)
-	position += velocity * delta

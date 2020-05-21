@@ -7,3 +7,4 @@
 script = ExtResource( 2 )
 
 [node name="Lobby" parent="." instance=ExtResource( 1 )]
+[connection signal="start_clicked" from="Lobby" to="." method="_on_Lobby_start_clicked"]

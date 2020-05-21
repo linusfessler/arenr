@@ -56,13 +56,25 @@ __meta__ = {
 }
 
 [node name="PlayerList" type="VBoxContainer" parent="CenterContainer/Lobby"]
-margin_left = -76.8088
-margin_top = -33.1912
-margin_right = 82.1912
-margin_bottom = 114.809
+margin_left = -77.0
+margin_top = -33.0
+margin_right = 82.0
+margin_bottom = 7.0
 __meta__ = {
 "_edit_use_anchors_": false
+}
+
+[node name="StartButton" type="Button" parent="CenterContainer/Lobby"]
+margin_left = 196.019
+margin_top = 108.204
+margin_right = 237.019
+margin_bottom = 128.204
+text = "Start"
+__meta__ = {
+"_edit_use_anchors_": false,
+"_editor_description_": ""
 }
 [connection signal="pressed" from="CenterContainer/Entry/HostButton" to="." method="_on_HostButton_pressed"]
 [connection signal="pressed" from="CenterContainer/Entry/JoinButton" to="." method="_on_JoinButton_pressed"]
 [connection signal="text_changed" from="CenterContainer/Lobby/PlayerNameInput" to="." method="_on_PlayerNameInput_text_changed"]
+[connection signal="pressed" from="CenterContainer/Lobby/StartButton" to="." method="_on_StartButton_pressed"]
