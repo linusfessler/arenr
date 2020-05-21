@@ -10,7 +10,7 @@ var _angular_velocity = deg2rad(angular_velocity_in_degrees)
 
 func _ready():
 	# TODO: detect collision only on server
-	connect("body_entered", self, "_body_entered")
+	connect("body_entered", self, "_on_body_entered")
 	yield(get_tree().create_timer(lifetime_in_seconds), "timeout")
 	call_deferred("queue_free")
 
@@ -22,8 +22,11 @@ func _physics_process(delta):
 	position += velocity * delta
 
 
-func _body_entered(body):
-	print("collided")
+func _on_body_entered(body):
+	call_deferred("_stop", body)
+
+
+func _stop(body):
 	set_physics_process(false)
 	$Collider.disabled = true
 
