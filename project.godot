@@ -23,6 +23,7 @@ config/icon="res://icon.png"
 
 Gravity="*res://src/Autoload/Gravity.gd"
 Game="*res://src/Autoload/Game.gd"
+Backend="*res://src/Autoload/Backend.gd"
 
 [display]
 

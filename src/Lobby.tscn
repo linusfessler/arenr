@@ -1,0 +1,94 @@
+[gd_scene load_steps=2 format=2]
+
+[ext_resource path="res://src/Lobby.gd" type="Script" id=1]
+
+[node name="Lobby" type="Control"]
+margin_left = 0.598755
+margin_right = 512.599
+margin_bottom = 288.0
+script = ExtResource( 1 )
+
+[node name="LobbyIdTitle" type="Label" parent="."]
+margin_left = 251.019
+margin_top = 8.17446
+margin_right = 308.019
+margin_bottom = 22.1745
+text = "Lobby ID"
+align = 1
+valign = 1
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="LobbyId" type="LineEdit" parent="."]
+margin_left = 250.199
+margin_top = 26.0715
+margin_right = 308.199
+margin_bottom = 50.0715
+grow_horizontal = 2
+grow_vertical = 2
+align = 1
+editable = false
+expand_to_text_length = true
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="PlayerNameTitle" type="Label" parent="."]
+margin_left = 254.54
+margin_top = 65.3907
+margin_right = 300.54
+margin_bottom = 79.3907
+text = "Name"
+align = 1
+valign = 1
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="PlayerNameInput" type="LineEdit" parent="."]
+margin_left = 204.283
+margin_top = 83.0838
+margin_right = 354.283
+margin_bottom = 107.084
+caret_blink = true
+caret_blink_speed = 0.5
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="PlayerListTitle" type="Label" parent="."]
+margin_left = 254.98
+margin_top = 117.325
+margin_right = 300.98
+margin_bottom = 131.325
+text = "Players"
+align = 1
+valign = 1
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="PlayerList" type="VBoxContainer" parent="."]
+margin_left = 117.198
+margin_top = 136.56
+margin_right = 438.198
+margin_bottom = 266.56
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="StartButton" type="Button" parent="."]
+margin_left = 455.429
+margin_top = 256.406
+margin_right = 496.429
+margin_bottom = 276.406
+text = "Start"
+__meta__ = {
+"_edit_use_anchors_": false,
+"_editor_description_": ""
+}
+
+[node name="DeleteLobby" type="HTTPRequest" parent="."]
+[connection signal="text_changed" from="PlayerNameInput" to="." method="_on_PlayerNameInput_text_changed"]
+[connection signal="pressed" from="StartButton" to="." method="_on_StartButton_pressed"]

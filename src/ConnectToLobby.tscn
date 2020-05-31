@@ -1,0 +1,49 @@
+[gd_scene load_steps=2 format=2]
+
+[ext_resource path="res://src/ConnectToLobby.gd" type="Script" id=1]
+
+[node name="ConnectToLobby" type="Control"]
+margin_right = 512.0
+margin_bottom = 288.0
+script = ExtResource( 1 )
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="LobbyIdInput" type="LineEdit" parent="."]
+margin_left = 142.246
+margin_top = 129.24
+margin_right = 348.246
+margin_bottom = 153.24
+placeholder_text = "Lobby ID"
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="JoinButton" type="Button" parent="."]
+margin_left = 354.193
+margin_top = 130.919
+margin_right = 389.193
+margin_bottom = 150.919
+text = "Join"
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="HostButton" type="Button" parent="."]
+margin_left = 454.862
+margin_top = 255.915
+margin_right = 492.862
+margin_bottom = 275.915
+text = "Host"
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="CreateLobby" type="HTTPRequest" parent="."]
+
+[node name="GetLobby" type="HTTPRequest" parent="."]
+[connection signal="pressed" from="JoinButton" to="." method="_on_JoinButton_pressed"]
+[connection signal="pressed" from="HostButton" to="." method="_on_HostButton_pressed"]
+[connection signal="request_completed" from="CreateLobby" to="." method="_on_CreateLobby_request_completed"]
+[connection signal="request_completed" from="GetLobby" to="." method="_on_GetLobby_request_completed"]

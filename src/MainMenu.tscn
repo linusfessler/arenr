@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=2]
+
+[ext_resource path="res://src/MainMenu.gd" type="Script" id=1]
+[ext_resource path="res://src/Lobby.tscn" type="PackedScene" id=2]
+[ext_resource path="res://src/ConnectToLobby.tscn" type="PackedScene" id=3]
+
+[node name="MainMenu" type="Control"]
+script = ExtResource( 1 )
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="ConnectToLobby" parent="." instance=ExtResource( 3 )]
+
+[node name="Lobby" parent="." instance=ExtResource( 2 )]
+visible = false
+[connection signal="connected" from="ConnectToLobby" to="." method="_on_ConnectToLobby_connected"]
+[connection signal="started" from="Lobby" to="." method="_on_Lobby_started"]
