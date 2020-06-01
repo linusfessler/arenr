@@ -9,6 +9,7 @@ const LOBBY_PLAYER = preload("res://src/LobbyPlayer.tscn")
 onready var lobby_id = $LobbyId
 onready var player_list = $PlayerList
 onready var start_button = $StartButton
+onready var delete_lobby = $DeleteLobby
 
 var upnp = UPNP.new()
 var discover_router_thread = Thread.new()
@@ -47,7 +48,8 @@ func enter_lobby():
 		upnp.add_port_mapping(Game.PORT)
 
 func _exit_lobby():
-	# TODO: http delete request
+	# Delete lobby
+	delete_lobby.request("%s/%s/%s" % [Backend.URL, Backend.LOBBY_ENDPOINT, lobby_id], [], true, HTTPClient.METHOD_DELETE)
 	
 	# Delete port mapping
 	discover_router_thread.wait_to_finish()

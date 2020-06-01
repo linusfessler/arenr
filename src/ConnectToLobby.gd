@@ -5,8 +5,8 @@ signal back
 signal connected
 
 onready var lobbyIdInput = $LobbyIdInput
-onready var createLobby = $CreateLobby
-onready var getLobby = $GetLobby
+onready var create_lobby = $CreateLobby
+onready var get_lobby = $GetLobby
 
 
 func _ready():
@@ -25,12 +25,14 @@ func _ready():
 
 
 func _on_HostButton_pressed():
-	createLobby.request("%s/%s" % [Backend.URL, Backend.LOBBY_ENDPOINT], [], true, HTTPClient.METHOD_POST)
+	# Create lobby
+	create_lobby.request("%s/%s" % [Backend.URL, Backend.LOBBY_ENDPOINT], [], true, HTTPClient.METHOD_POST)
 
 
 func _on_JoinButton_pressed():
+	# Get lobby details
 	var lobby_id = lobbyIdInput.text
-	getLobby.request("%s/%s/%s" % [Backend.URL, Backend.LOBBY_ENDPOINT, lobby_id], [], true, HTTPClient.METHOD_GET)
+	get_lobby.request("%s/%s/%s" % [Backend.URL, Backend.LOBBY_ENDPOINT, lobby_id], [], true, HTTPClient.METHOD_GET)
 
 
 func _on_CreateLobby_request_completed(result, response_code, headers, body):
