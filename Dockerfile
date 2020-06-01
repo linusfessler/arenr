@@ -9,6 +9,6 @@ RUN mkdir -p ${BUILD_DIR} \
 
 WORKDIR ${BUILD_DIR}
 
-EXPOSE 80
+FROM nginx:alpine
 
-CMD python -m SimpleHTTPServer 80
+COPY . /usr/share/nginx/html
