@@ -9,4 +9,6 @@ RUN mkdir -p ${BUILD_DIR} \
 
 WORKDIR ${BUILD_DIR}
 
-CMD python -m http.server 443
+EXPOSE 80
+
+CMD python -m SimpleHTTPServer 80
