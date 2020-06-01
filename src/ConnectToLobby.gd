@@ -37,10 +37,6 @@ func _on_CreateLobby_request_completed(result, response_code, headers, body):
 	if response_code == 200:
 		Game.lobby = JSON.parse(body.get_string_from_utf8()).result
 		
-#		var upnp = UPNP.new()
-#		upnp.discover()
-#		upnp.add_port_mapping(Game.PORT)
-		
 		var peer = NetworkedMultiplayerENet.new()
 		peer.create_server(Game.PORT, Game.MAX_PLAYERS)
 		get_tree().network_peer = peer

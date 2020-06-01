@@ -10,11 +10,27 @@ onready var lobby_id = $LobbyId
 onready var player_list = $PlayerList
 onready var start_button = $StartButton
 
+var upnp = UPNP.new()
+var discover_router_thread = Thread.new()
+
 
 func _ready():
 	get_tree().connect("network_peer_connected", self, "_on_network_peer_connected")
 	get_tree().connect("network_peer_disconnected", self, "_on_network_peer_disconnected")
 	get_tree().connect("server_disconnected", self, "_on_server_disconnected")
+	
+	# Discover router in background
+	discover_router_thread.start(self, "_discover_router")
+
+
+func _exit_tree():
+	discover_router_thread.wait_to_finish()
+	_exit_lobby()
+
+
+# Threads can only run functions with an argument
+func _discover_router(_unused):
+	upnp.discover()
 
 
 func enter_lobby():
@@ -22,14 +38,21 @@ func enter_lobby():
 	lobby_id.text = Game.lobby.id
 	
 	if get_tree().is_network_server():
+		# Create player for host
 		var peer_id = get_tree().get_network_peer().get_unique_id()
 		_create_player(peer_id)
-
+		
+		# Add port mapping
+#		discover_router_thread.wait_to_finish()
+		upnp.add_port_mapping(Game.PORT)
 
 func _exit_lobby():
 	# TODO: http delete request
-#	var upnp = UPNP.new()
-#	upnp.delete_port_mapping(Game.PORT)
+	
+	# Delete port mapping
+	discover_router_thread.wait_to_finish()
+	upnp.delete_port_mapping(Game.PORT)
+	
 	emit_signal("back")
 
 
