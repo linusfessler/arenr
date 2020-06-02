@@ -9,11 +9,8 @@ RUN mkdir -p build/web \
 # Server
 FROM nginx:alpine
 
-COPY default.conf.template /etc/nginx/conf.d/default.conf.template
 COPY nginx.conf /etc/nginx/nginx.conf
+COPY default.conf.template /etc/nginx/conf.d/default.conf.template
+RUN envsubst < /etc/nginx/conf.d/default.conf.template > /etc/nginx/conf.d/default.conf
 
-WORKDIR /usr/share/nginx/html
-COPY --from=build /usr/local/src/arenr/build/web .
-
-CMD /bin/bash -c envsubst "\$PORT" < /etc/nginx/conf.d/default.conf.template > /etc/nginx/conf.d/default.conf \
-    && nginx -g "daemon off;"
+COPY --from=build /usr/local/src/arenr/build/web /usr/share/nginx/html
