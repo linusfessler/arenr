@@ -7,7 +7,11 @@ RUN mkdir -p build/web \
     && /usr/local/bin/godot --export "HTML5" build/web/index.html
 
 # Server
-FROM nginx:alpine
-COPY nginx.conf /etc/nginx/nginx.conf
-COPY default.conf /etc/nginx/conf.d/default.conf
+FROM nginx:1.18.0
+
 COPY --from=build /usr/local/src/arenr/build/web /usr/share/nginx/html
+
+COPY default.conf.template /etc/nginx/conf.d/default.conf.template
+COPY nginx.conf /etc/nginx/nginx.conf
+
+CMD /bin/bash -c "envsubst '\$PORT' < /etc/nginx/conf.d/default.conf.template > /etc/nginx/conf.d/default.conf" && nginx -g 'daemon off;'
