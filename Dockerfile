@@ -8,9 +8,6 @@ RUN mkdir -p build/web \
 
 # Server
 FROM nginx:alpine
-
 COPY nginx.conf /etc/nginx/nginx.conf
-COPY default.conf.template /etc/nginx/conf.d/default.conf.template
-RUN envsubst < /etc/nginx/conf.d/default.conf.template > /etc/nginx/conf.d/default.conf
-
+COPY default.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /usr/local/src/arenr/build/web /usr/share/nginx/html
