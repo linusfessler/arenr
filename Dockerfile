@@ -11,7 +11,6 @@ WORKDIR ${BUILD_DIR}
 
 FROM nginx:alpine
 
-EXPOSE 80
-EXPOSE 443
+USER root
 
 COPY . /usr/share/nginx/html
