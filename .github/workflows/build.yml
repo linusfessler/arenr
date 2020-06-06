@@ -4,75 +4,55 @@ on: push
 env:
   EXPORT_NAME: Arenr
   GODOT_VERSION: 3.2.1
-  DOCKER_IMAGE: "barichello/godot-ci:${GODOT_VERSION}"
-  BUILD_DIR: build
 
 jobs:
   export-windows:
     name: Windows Export
     runs-on: ubuntu-latest
-    container:
-      image: ${DOCKER_IMAGE}
     steps:
       - name: Checkout
         uses: actions/checkout@v1
-      - name: Setup
-        run: |
-          mkdir -v -p ~/.local/share/godot/templates
-          mv /root/.local/share/godot/templates/${GODOT_VERSION}.stable ~/.local/share/godot/templates/${GODOT_VERSION}.stable
-      - name: Windows Build
-        run: |
-          mkdir -v -p ${BUILD_DIR}/windows
-          cd ${EXPORT_NAME}
-          godot -v --export "Windows Desktop" ../${BUILD_DIR}/windows/${EXPORT_NAME}.exe
+      - name: Godot Export
+        uses: josephbmanley/build-godot-action@v1.4.0
+        with:
+          - name: $EXPORT_NAME
+          - preset: "Windows Desktop"
       - name: Upload Artifact
         uses: actions/upload-artifact@v1
         with:
           name: windows
-          path: ${BUILD_DIR}/windows
+          path: build
 
   export-linux:
     name: Linux Export
     runs-on: ubuntu-latest
-    container:
-      image: ${DOCKER_IMAGE}
     steps:
       - name: Checkout
         uses: actions/checkout@v1
-      - name: Setup
-        run: |
-          mkdir -v -p ~/.local/share/godot/templates
-          mv /root/.local/share/godot/templates/${GODOT_VERSION}.stable ~/.local/share/godot/templates/${GODOT_VERSION}.stable
-      - name: Linux Build
-        run: |
-          mkdir -v -p ${BUILD_DIR}/linux
-          cd ${EXPORT_NAME}
-          godot -v --export "Linux/X11" ../${BUILD_DIR}/linux/${EXPORT_NAME}.x86_64
+      - name: Godot Export
+        uses: josephbmanley/build-godot-action@v1.4.0
+        with:
+          - name: $EXPORT_NAME
+          - preset: "Linux/X11"
       - name: Upload Artifact
         uses: actions/upload-artifact@v1
         with:
           name: linux
-          path: ${BUILD_DIR}/linux
+          path: build
 
   export-mac:
     name: Mac Export
     runs-on: ubuntu-latest
-    container:
-      image: ${DOCKER_IMAGE}
     steps:
       - name: Checkout
         uses: actions/checkout@v1
-      - name: Setup
-        run: |
-          mkdir -v -p ~/.local/share/godot/templates
-          mv /root/.local/share/godot/templates/${GODOT_VERSION}.stable ~/.local/share/godot/templates/${GODOT_VERSION}.stable
-      - name: Mac Build
-        run: |
-          mkdir -v -p ${BUILD_DIR}/mac
-          cd ${EXPORT_NAME}
-          godot -v --export "Mac OSX" ../${BUILD_DIR}/mac/${EXPORT_NAME}.zip
+      - name: Godot Export
+        uses: josephbmanley/build-godot-action@v1.4.0
+        with:
+          - name: $EXPORT_NAME
+          - preset: "Mac OSX"
       - name: Upload Artifact
         uses: actions/upload-artifact@v1
         with:
           name: mac
-          path: ${BUILD_DIR}/mac
+          path: build
