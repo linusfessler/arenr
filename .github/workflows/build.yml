@@ -42,7 +42,7 @@ jobs:
       - name: Mac export
         run: |
           mkdir build
-          godot -v --export "Mac OSX" build/${EXPORT_NAME}.x86_64
+          godot -v --export "Mac OSX" build/${EXPORT_NAME}.zip
       - name: Upload artifact
         uses: actions/upload-artifact@v1
         with:
@@ -64,7 +64,7 @@ jobs:
       - name: Linux export
         run: |
           mkdir build
-          godot -v --export "Linux/X11" build/${EXPORT_NAME}.zip
+          godot -v --export "Linux/X11" build/${EXPORT_NAME}.x86_64
       - name: Upload artifact
         uses: actions/upload-artifact@v1
         with:
