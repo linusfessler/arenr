@@ -15,8 +15,8 @@ jobs:
       - name: Godot Export
         uses: josephbmanley/build-godot-action@v1.4.0
         with:
-          - name: $EXPORT_NAME
-          - preset: "Windows Desktop"
+          name: $EXPORT_NAME
+          preset: "Windows Desktop"
       - name: Upload Artifact
         uses: actions/upload-artifact@v1
         with:
@@ -32,8 +32,8 @@ jobs:
       - name: Godot Export
         uses: josephbmanley/build-godot-action@v1.4.0
         with:
-          - name: $EXPORT_NAME
-          - preset: "Linux/X11"
+          name: $EXPORT_NAME
+          preset: "Linux/X11"
       - name: Upload Artifact
         uses: actions/upload-artifact@v1
         with:
@@ -49,8 +49,8 @@ jobs:
       - name: Godot Export
         uses: josephbmanley/build-godot-action@v1.4.0
         with:
-          - name: $EXPORT_NAME
-          - preset: "Mac OSX"
+          name: $EXPORT_NAME
+          preset: "Mac OSX"
       - name: Upload Artifact
         uses: actions/upload-artifact@v1
         with:
