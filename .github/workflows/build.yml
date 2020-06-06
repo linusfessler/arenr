@@ -1,4 +1,4 @@
-name: "Godot export"
+name: "Godot build"
 on: push
 
 env:
@@ -6,22 +6,22 @@ env:
 
 jobs:
   export-windows:
-    name: Windows Export
+    name: Windows build
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:3.2.1
     steps:
       - name: Checkout
         uses: actions/checkout@v1
-      - name: Setup
-        run: |
-          mkdir -v -p ~/.local/share/godot/templates
-          mv /root/.local/share/godot/templates/${GODOT_VERSION}.stable ~/.local/share/godot/templates/${GODOT_VERSION}.stable
-      - name: Windows Build
+      #- name: Setup
+        #run: |
+        #  mkdir -v -p ~/.local/share/godot/templates
+        #  mv /root/.local/share/godot/templates/${GODOT_VERSION}.stable ~/.local/share/godot/templates/${GODOT_VERSION}.stable
+      - name: Windows export
         run: |
           mkdir -v -p build/windows
           godot -v --export "Windows Desktop" build/windows/${EXPORT_NAME}.exe
-      - name: Upload Artifact
+      - name: Upload artifact
         uses: actions/upload-artifact@v1
         with:
           name: windows
