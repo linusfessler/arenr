@@ -25,6 +25,16 @@ body {
   object-fit: contain; image-rendering: pixelated; background: #0b0a09; z-index: -1;
 }
 #mapBig { display: none; width: 100%; aspect-ratio: 16 / 9; image-rendering: pixelated; border: 3px solid var(--edge); }
+#lobby { display: flex; flex-direction: column; gap: 8px; }
+#lobby label b { color: var(--gold); margin-left: 6px; }
+#lobbyList { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+#lobbyList li { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 3px 6px; background: var(--deep); border: 3px solid var(--edge); font-size: 7px; }
+#lobbyList li.me { border-color: var(--gold); }
+#lobbyList li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#lobbyList li small { margin-left: auto; color: var(--dim); font-size: 6px; }
+#lobbyList img { width: 28px; height: 34px; image-rendering: pixelated; }
+#lobbyMap { width: 100%; aspect-ratio: 16 / 9; image-rendering: pixelated; display: block; }
+#lobby .maprow button { flex: 1; }
 #mapSection { display: flex; flex-direction: column; gap: 10px; } /* same spacing as the rest of the panel */
 .maprow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #mapName { color: var(--gold-hi); font-size: 8px; line-height: 1.5; }
@@ -162,3 +172,13 @@ canvas#game { position: absolute; inset: 0; display: block; cursor: crosshair; }
   .pick { padding: 3px; }
   #banner { font-size: 11px; }
 }
+
+/* ---------- what's in your hands (top left, under the score bar) ---------- */
+#hand { position: absolute; z-index: 5; display: flex; align-items: center; gap: 10px;
+  /* inside the arena's top-left corner (the canvas is letterboxed to 16:9) */
+  left: calc((100vw - min(100vw, 100vh * 16 / 9)) / 2 + 10px + env(safe-area-inset-left)); top: calc((100vh - min(100vh, 100vw * 9 / 16)) / 2 + 30px);
+  padding: 6px 12px 6px 8px; background: rgba(20, 16, 14, 0.72); border-left: 3px solid var(--gold-hi); color: var(--text); font-size: 11px; pointer-events: none; }
+#hand img { height: 30px; image-rendering: pixelated; }
+#hand div { display: flex; flex-direction: column; gap: 3px; }
+#hand small { color: var(--dim); font-size: 8px; }
+#hand i { display: block; width: 80px; height: 4px; background: linear-gradient(90deg, #8cc0ff var(--sh), rgba(255,255,255,0.12) var(--sh)); }

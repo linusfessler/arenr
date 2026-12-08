@@ -56,6 +56,7 @@ export const WEAPONS = {
   stone: { name: 'Sling stones', ranged: { wind: 7, rec: 6, shot: 'stone', v: 5.2, dmg: 10 }, max: 6, start: 4, stack: true },
   firepot: { name: 'Greek fire', ranged: { wind: 12, rec: 10, shot: 'firepot', v: 4.4, dmg: 12 }, max: 3, start: 2, stack: true },
   frost: { name: 'Frost flask', ranged: { wind: 12, rec: 10, shot: 'frost', v: 4.4, dmg: 8 }, max: 3, start: 2, stack: true },
+  fan: { name: 'Gale fan', melee: { wind: 6, act: 6, rec: 12, reach: 12, h: 14, dmg: 8, kb: 4.8, lunge: 0.6, style: 'swing' }, thr: { v: 5, dmg: 10 } }, // light, but blows people away
   khopesh: { name: 'Khopesh', melee: { wind: 7, act: 6, rec: 11, reach: 13, h: 10, dmg: 18, kb: 2.0, lunge: 1.0, style: 'swing', hook: true }, thr: { v: 4.8, dmg: 24 } }, // hooks shields aside
   pickaxe: { name: 'Pickaxe', melee: { wind: 12, act: 6, rec: 14, reach: 13, h: 11, dmg: 24, kb: 2.4, lunge: 0.6, style: 'swing', breaker: true, dig: true }, thr: { v: 4.2, dmg: 28 } }, // digs through rock
   staff: { name: 'Staff', ranged: { wind: 10, rec: 8, shot: 'bolt', v: 5.2, dmg: 13 }, max: 5, start: 5, recharge: 150, thr: { v: 4.2, dmg: 10 } }, // magic: refills itself
@@ -83,6 +84,7 @@ export const ITEMS = {
   boulder: { half: 5, grav: 0.2, art: [10, 10, 5, 5], round: true, roll: true, breaker: true },
   staff: { half: 8, grav: 0.08, art: [16, 3, 8, 1] },
   khopesh: { half: 5, grav: 0.09, art: [11, 5, 5, 2] },
+  fan: { half: 5, grav: 0.07, art: [11, 7, 5, 3] },
   pickaxe: { half: 6, grav: 0.12, art: [12, 7, 6, 3], breaker: true },
   fireball: { half: 3, grav: 0.015, art: [6, 6, 3, 3], round: true, explode: true, fire: true, fx: true }, // fx: never lies around or gets picked up
   ember: { half: 2, grav: 0.05, art: [4, 4, 2, 2], round: true, fire: true, burst: true, fx: true },
@@ -220,7 +222,7 @@ export class Game {
     Object.assign(p, {
       x: sp.x, y: sp.y, vx: 0, vy: 0, f: sp.x < W / 2 ? 1 : -1, hp: MAX_HP, sh: START_SHIELD, w: 'fists', n: 0,
       s: 'idle', tm: 0, alive: true, inv: 60, g: false, onPlat: false, onIce: false, wet: false, blk: false,
-      coyote: 0, jbuf: 0, lit: 0, tp: 0, slam: 0, sand: false, dug: false, drop: 0, lock: 0, cl: false, hitSet: null, aimA: null, act: null, mel: null,
+      coyote: 0, jbuf: 0, lit: 0, upPress: false, upHeld: false, hop: false, slam: 0, sand: false, dug: false, drop: 0, lock: 0, cl: false, hitSet: null, aimA: null, act: null, mel: null,
       cd: 0, rg: 0, hid: 0, burn: 0, frz: 0,
     });
   }
@@ -270,6 +272,11 @@ export class Game {
 
   stepPlayer(p, h, pr, aim) {
     if (p.s === 'wait') return;
+    p.upPress = !!(h & B.up) && !p.upHeld; p.upHeld = !!(h & B.up); // a fresh press of up (for teleporters)
+    // Sky Isles: fall off an island into the clouds and you're blown back up, battered.
+    if (mapTheme === 'sky' && p.alive && p.y > (ROWS - 4) * TILE) this.ringOut(p);
+    // Updraft vents throw you high into the air.
+    if (p.alive && p.vy > -2 && tile(cellOf(p.x + PW / 2), cellOf(p.y + PH - 2)) === 'u') { p.vy = -6.6; p.g = false; p.cl = false; p.slam = 0; p.hop = false; this.emit('gust', p.x + PW / 2, p.y + PH); }
     if (p.inv > 0) p.inv--;
     if (p.cd > 0) p.cd--;
     if (p.rg > 0) p.rg--;
@@ -318,7 +325,8 @@ export class Game {
     }
 
     p.jbuf = pr[0] ? 8 : Math.max(0, p.jbuf - 1);
-    p.coyote = p.g || p.sand ? 6 : Math.max(0, p.coyote - 1); // you can always struggle out of quicksand
+    p.coyote = p.g || p.sand ? 6 : Math.max(0, p.coyote - 1);
+    if (p.g) p.hop = false; // you can always struggle out of quicksand
     if (p.drop > 0) p.drop--;
     if (p.lock > 0) p.lock--;
 
@@ -382,11 +390,11 @@ export class Game {
         p.jbuf = 0;
         this.emit(surface ? 'splash' : 'swim', p.x + PW / 2, surface ? Math.floor((p.y + PH * 0.55) / TILE) * TILE : p.y + 4);
       } else if (p.coyote > 0) {
-        p.vy = JUMP_V * (heavy ? 0.93 : 1); p.jbuf = 0; p.coyote = 0; p.g = false;
+        p.vy = JUMP_V * (heavy ? 0.93 : 1); p.jbuf = 0; p.coyote = 0; p.g = false; p.hop = true;
         this.emit('jump', p.x + PW / 2, p.y + PH);
       }
     }
-    if (p.vy < 0 && !(h & B.jump) && !p.wet) p.vy += GRAV * 0.8; // short hop when jump released early
+    if (p.hop && p.vy < 0 && !(h & B.jump) && !p.wet) p.vy += GRAV * 0.8; // short hop when jump released early (jumps only)
     p.vy = Math.min(p.vy + grav, maxFall);
     if (p.wet && p.vy < -3.2 && waterPt(p.x + PW / 2, p.y - 2)) p.vy = -3.2;
 
@@ -451,7 +459,7 @@ export class Game {
       }
       case 'valkyrie':
         if (p.wet) { p.cd = 30; break; }
-        p.vy = -5.6; p.g = false; p.coyote = 0; p.slam = 1; p.hid = 0;
+        p.vy = -5.6; p.g = false; p.coyote = 0; p.slam = 1; p.hid = 0; p.hop = false;
         this.emit('leap', cx, p.y + PH);
         break;
       case 'trapper': {
@@ -469,6 +477,17 @@ export class Game {
         break;
       }
     }
+  }
+
+  ringOut(p) {
+    this.emit('ringout', p.x + PW / 2, (ROWS - 4) * TILE);
+    p.inv = 0;
+    const vx = p.vx;
+    this.hurt(p, 0, 30, 0);
+    if (!p.alive) { p.y = (ROWS - 4) * TILE - PH; p.vx = vx; return; } // that was the last straw
+    const sp = SPAWNS[rnd(SPAWNS.length)];
+    p.x = sp.x; p.y = sp.y; p.vx = 0; p.vy = 0; p.s = 'idle'; p.tm = 0; p.inv = 60; p.slam = 0; p.cl = false;
+    this.emit('blinkin', p.x + PW / 2, p.y + PH / 2, p.c);
   }
 
   slam(p) {
@@ -673,14 +692,14 @@ export class Game {
 
     p.x = mod(p.x, W); // left/right wrap only
 
-    // Teleporters: step into one and come out of the next, once you've left the one you arrived at.
-    if (p.alive && PORTALS.length > 1) {
+    // Teleporters: stand in one and press up to come out of the next.
+    if (p.alive && PORTALS.length > 1 && p.upPress) {
       const pi = portalAt(cellOf(p.x + PW / 2), cellOf(p.y + PH - 1));
-      if (pi < 0) p.tp = 0;
-      else if (!p.tp) {
+      if (pi >= 0) {
+        p.upPress = false;
         const to = PORTALS[(pi + 1) % PORTALS.length];
         this.emit('tele', p.x + PW / 2, p.y + PH / 2, pi);
-        p.x = to.x * TILE + (TILE - PW) / 2; p.y = (to.y + 1) * TILE - PH; p.vy = Math.min(p.vy, 0); p.tp = 1;
+        p.x = to.x * TILE + (TILE - PW) / 2; p.y = (to.y + 1) * TILE - PH; p.vy = Math.min(p.vy, 0);
         this.emit('tele', p.x + PW / 2, p.y + PH / 2, (pi + 1) % PORTALS.length);
       }
     }
@@ -977,6 +996,7 @@ export class Game {
       const P = ITEMS[it.w];
       if (P.magic && it.age > 150) { it.dead = true; continue; } // bolts fade out
       if (it.w === 'ember' && it.y > H) { it.dead = true; continue; }
+      if (mapTheme === 'sky' && it.y > (ROWS - 4) * TILE) { it.dead = true; continue; } // lost in the clouds
       if (it.m === 'roll') { this.stepRoll(it); continue; }
       if (P.fx && it.w !== 'trap' && it.m !== 'fly') { it.dead = true; continue; }
       const wet = waterPt(it.x, it.y);
@@ -1123,7 +1143,7 @@ export class Game {
         cl: p.cl ? 1 : 0, lt: p.lit > 0 ? 1 : 0, bn: p.burn > 0 ? 1 : 0, fz: p.frz > 0 ? 1 : 0, wt: p.wet ? 1 : 0, tm: p.s === 'strike' || p.s === 'windup' ? p.tm : 0,
       })),
       wd: this.wind || 0,
-      it: this.items.map(i => i.w === 'trap' ? { i: i.i, w: i.w, x: r1(i.x), y: r1(i.y), a: 0, o: i.o } : i.fire ? { i: i.i, w: i.w, x: r1(i.x), y: r1(i.y), a: r2(i.a), f: 1 } : { i: i.i, w: i.w, x: r1(i.x), y: r1(i.y), a: r2(i.a) }),
+      it: this.items.map(i => i.m === 'rest' && !ITEMS[i.w].fx ? { i: i.i, w: i.w, x: r1(i.x), y: r1(i.y), a: r2(i.a), r: 1, ...(i.fire ? { f: 1 } : {}) } : i.w === 'trap' ? { i: i.i, w: i.w, x: r1(i.x), y: r1(i.y), a: 0, o: i.o } : i.fire ? { i: i.i, w: i.w, x: r1(i.x), y: r1(i.y), a: r2(i.a), f: 1 } : { i: i.i, w: i.w, x: r1(i.x), y: r1(i.y), a: r2(i.a) }),
       fi: [...this.flames.keys()],
       tl,
       ev: this.events,

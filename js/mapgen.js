@@ -50,8 +50,16 @@ export const THEMES = {
     weapons: ['pickaxe', 'pickaxe', 'pickaxe', 'handaxe', 'hammer', 'torch', 'torch', 'torch', 'bow', 'stone', 'stone',
       'frost', 'firepot', 'boulder', 'shield', 'shield', 'shield'],
   },
+  sky: { // floating islands over a sea of clouds: knock enemies off the edge; updraft vents
+    name: 'Sky Isles', base: 25, water: 'none',
+    places: ['Cloudreach', 'Windspire', 'Highmoor', 'Skyhold', 'Aeris', 'Gale Point', 'Sunward', 'Featherfall', 'Zephyr Rock', 'Hollow Sky'],
+    weapons: ['fan', 'fan', 'fan', 'bow', 'bow', 'jav', 'jav', 'staff', 'dory', 'xiphos', 'stone', 'stone',
+      'boulder', 'firepot', 'frost', 'shield', 'shield', 'shield'],
+  },
 };
 export const THEME_IDS = Object.keys(THEMES);
+
+const mod = (a, n) => ((a % n) + n) % n;
 
 function mulberry32(a) {
   return () => {
@@ -82,7 +90,7 @@ export function generate(theme, seed, rows, half) { // half: the full width in t
 
   // ---------------- 1. terrain columns ----------------
   // col = { k: 'flat' | '/' | '\\', h }: for flat, h is the top solid row; for a slope, h is the slope tile's row.
-  const LO = 16, HI = 35;
+  const LO = 16, HI = theme === 'sky' ? 31 : 35; // sky: keep the islands well above the clouds
   const cols = [];
   let cur = def.base + ri(-2, 2);
   const flat = n => { for (let i = 0; i < n && cols.length < half; i++) cols.push({ k: 'flat', h: cur }); };
@@ -94,7 +102,7 @@ export function generate(theme, seed, rows, half) { // half: the full width in t
   };
   let wl = null; // water level (top water row), if any
   // The world either wraps around left/right (open edges) or is closed in by cliffs on both sides.
-  const wx = chance(0.65);
+  const wx = theme === 'sky' || chance(0.65); // islands in the sky always wrap around
   // Per-map character: long flat plateaus or rolling hills.
   const flatLo = ri(3, 6), flatHi = flatLo + ri(3, 8), slopeP = 0.6 + R() * 0.35, slopeMax = ri(3, 8);
   const bay = wx && def.water === 'edge' && chance(0.8);
@@ -148,6 +156,37 @@ export function generate(theme, seed, rows, half) { // half: the full width in t
     if (c.k === 'flat') rect(x, c.h, x, rows - 1, '#');
     else { set(x, c.h, c.k); rect(x, c.h + 1, x, rows - 1, '#'); }
   });
+  // Sky Isles: cut the land into floating islands. Chasms open inside flat stretches (so both sides are
+  // the same height): narrow ones are jumped, wider ones have a rope bridge. Under each island the rock
+  // tapers off, deepest in the middle, and below it there's nothing but clouds.
+  const voids = Array(half).fill(false);
+  if (theme === 'sky') {
+    const flats = [];
+    for (let x = 0; x < half;) {
+      let e = x; while (e + 1 < half && cols[e + 1].k === 'flat' && cols[e + 1].h === cols[x].h && cols[x].k === 'flat') e++;
+      if (cols[x].k === 'flat') flats.push([x, e]);
+      x = e + 1;
+    }
+    let n = ri(3, 5);
+    for (const [a, b] of flats.sort(() => R() - 0.5)) {
+      if (n <= 0) break;
+      const wide = chance(0.45), w = wide ? ri(4, 8) : 2; // 2 tiles: a running jump; wider: a bridge
+      if (b - a + 1 < w + 4) continue;
+      const x0 = ri(a + 2, b - 2 - w + 1), x1 = x0 + w - 1;
+      if (voids.slice(Math.max(0, x0 - 6), x1 + 7).some(Boolean)) continue;
+      for (let x = x0; x <= x1; x++) { voids[x] = true; rect(x, 0, x, rows - 1, '.'); }
+      if (wide) for (let x = x0; x <= x1; x++) set(x, cols[x0 - 1].h, '='); // a rope bridge, level with the ground
+      n--;
+    }
+    // the islands' undersides
+    const distToVoid = x => { for (let d = 0; d < half; d++) if (voids[mod(x - d, half)] || voids[mod(x + d, half)]) return d; return half; };
+    const bottom = rows - 7;
+    for (let x = 0; x < half; x++) {
+      if (voids[x]) { cols[x] = { k: 'void', h: rows }; continue; }
+      const depth = Math.min(bottom - cols[x].h, 2 + Math.round(distToVoid(x) * 1.1 + Math.sin(x * 0.7) * 1.2));
+      rect(x, cols[x].h + Math.max(1, depth), x, rows - 1, '.');
+    }
+  }
   // Roman towns sometimes have a bath / fountain pool in a dip
   if (def.water === 'pool' && chance(0.5)) {
     const dips = [];
@@ -210,7 +249,7 @@ export function generate(theme, seed, rows, half) { // half: the full width in t
   const take = (x0, x1) => { for (let x = Math.max(0, x0); x <= Math.min(half - 1, x1); x++) used[x] = true; };
 
   // ---------------- 3. a tunnel under the ground between two points, with a ladder down at each end ----------------
-  const tunnelChance = { greece: 0.6, rome: 0.7, norse: 0.45, arcane: 0.5, egypt: 0.6, volcano: 0.35, caves: 0.8 }[theme];
+  const tunnelChance = { greece: 0.6, rome: 0.7, norse: 0.45, arcane: 0.5, egypt: 0.6, volcano: 0.35, caves: 0.8, sky: 0 }[theme];
   if (chance(tunnelChance)) {
     const starts = [];
     for (const r of runs) for (let x = r.x0 + 1; x <= r.x1 - 1; x++) if (x >= 2 && x <= half - 3) starts.push(x);
@@ -427,7 +466,7 @@ export function generate(theme, seed, rows, half) { // half: the full width in t
     take(x0 - 1, x1 + 1);
     return true;
   }
-  const bigW = { greece: [13, 17], rome: [11, 15], norse: [13, 18], arcane: [7, 9], egypt: [11, 19], volcano: [9, 13], caves: [10, 14] }[theme];
+  const bigW = { sky: [9, 13], greece: [13, 17], rome: [11, 15], norse: [13, 18], arcane: [7, 9], egypt: [11, 19], volcano: [9, 13], caves: [10, 14] }[theme];
   let bigs = 0;
   for (const r of runs.slice().sort((a, b) => (b.x1 - b.x0) - (a.x1 - a.x0))) {
     if (bigs >= 2) break;
@@ -467,6 +506,25 @@ export function generate(theme, seed, rows, half) { // half: the full width in t
     let clear = true;
     for (let x = L.b + 1; x < Rr.a && clear; x++) for (let k = 0; k <= 2; k++) if (get(x, y - k) !== '.') { clear = false; break; }
     if (clear) for (let x = L.b - 1; x <= Rr.a + 1; x++) if (get(x, y) === '.') set(x, y, '='); // reaches right up to both roofs
+  }
+
+  // ---------------- 4a'. Sky Isles: updraft vents that throw you up to little islets floating above ----------------
+  if (theme === 'sky') {
+    for (let i = ri(2, 3), tries = 0; i > 0 && tries < 60; tries++) {
+      const r = pick(runs); if (!r) break;
+      const x = ri(r.x0 + 1, r.x1 - 1);
+      if (used[x] || get(x, r.h - 1) !== '.') continue;
+      const top = r.h - ri(9, 11), w = ri(4, 6), a = x - ri(1, w - 2);
+      if (top < 4) continue;
+      let clear = true; // nothing in the way of the updraft or the islet
+      for (let y = top - 3; y < r.h - 1 && clear; y++) for (let xx = a - 1; xx <= a + w; xx++) if (get(xx, y) !== '.') { clear = false; break; }
+      if (!clear) continue;
+      set(x, r.h - 1, 'u');
+      rect(a, top, a + w - 1, top + 1, '#'); set(a, top + 1, '.'); set(a + w - 1, top + 1, '.'); // a small islet, rounded underneath
+      rect(x - 1, top, x + 1, top + 1, '#');
+      set(x, top + 1, '='); set(x, top, '='); // the updraft blows through a gap in it
+      take(x - 1, x + 1); i--;
+    }
   }
 
   // ---------------- 4b. teleporters (magic theme): 2 or 3, spread across the map ----------------

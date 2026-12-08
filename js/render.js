@@ -308,6 +308,7 @@ const SKINS = {
   arcane: { W: '#f0fcff', V: '#a8e8f8', v: '#6a78e0', L: '#7a5a9a', l: '#4e3470', H: '#ffd86a', h: '#e0a030' },
   egypt: { W: '#fff0b8', V: '#e8b850', v: '#a07020', L: '#2fa8a8', l: '#1e6a70' },                       // gold with turquoise grips
   volcano: { W: '#ffb060', V: '#4a3a42', v: '#221a20', L: '#4a3030', l: '#2a1a1a', H: '#ff8a3a', h: '#c84a1a' }, // obsidian, glowing edge
+  sky: { W: '#ffffff', V: '#c8e0f0', v: '#7a9ab8', L: '#c0302a', l: '#7a1a16', H: '#ffd86a', h: '#e0a030' }, // white steel, red lacquer
   caves: { W: '#e0dcd4', V: '#948a80', v: '#5a524a', L: '#7a5638', l: '#4a3220' },                       // dwarven steel
 };
 const weaponSprite = (w, theme) => cached('w' + theme + w, () => makeSprite(WEAPON_ART[w].art, undefined, SKINS[theme]));
@@ -315,6 +316,7 @@ const weaponSprite = (w, theme) => cached('w' + theme + w, () => makeSprite(WEAP
 const tipOf = wp => wp.tip || [wp.art[0].length - 1, wp.g[1]];
 // The magic staff (wood with a crystal head) and its bolt.
 WEAPON_ART.staff = { g: [5, 1], c: [8, 1], art: ['............jIi.', 'LLLLLLLLLLLljIiW', '............jIi.'] };
+WEAPON_ART.fan = { g: [1, 3], c: [5, 3], art: ['.......zww.', '.....zwwLwz', '...zwwLwwwz', 'llLLLLLLLLz', '...zwwLwwwz', '.....zwwLwz', '.......zww.'] };
 WEAPON_ART.khopesh = { g: [1, 2], c: [5, 2], art: ['......WWWV.', '.....WVVVVv', 'llLVVV...Vv', '.........v.', '...........'] };
 WEAPON_ART.pickaxe = { g: [2, 3], c: [6, 3], art: ['........vV..', '.........VW.', '.........VV.', 'lLLLLLLLLVVv', '.........VV.', '.........VW.', '........vV..'] };
 WEAPON_ART.trap = { g: [3, 1], c: [3, 1], art: ['V.V.V.V', 'VVVVVVV', 'vvvvvvv'] };
@@ -336,6 +338,7 @@ const SHIELD_ART = {
   norse: ['.......', '..vVv..', '.vcLcv.', 'vLcLcLv', 'VccWccV', 'vLcLcLv', '.vcLcv.', '..vvv..', '.......'],
   egypt: ['..hhh..', '.hwwwh.', 'hwwkwwd', 'hwkwwwd', 'hwwwkwd', 'hwkwwwd', 'hwwwkwd', '.hwwwd.', '..ddd..'],   // tall cowhide shield
   volcano: ['...V...', '.kKkKk.', 'kKzZzKk', 'VkZHZkV', 'kKzZzKk', 'kKkzkKk', '.kKkKk.', '..kKk..', '...V...'], // spiked black iron
+  sky: ['.......', '..zzz..', '.zwwwz.', 'zwwHwwz', 'zwHwHwz', 'zwwHwwz', '.zwwwz.', '..zzz..', '.......'], // red lacquer with a gold cloud swirl
   caves: ['.......', '..vVv..', '.vVWVv.', 'vVhHhVv', 'VWHHHWV', 'vVhHhVv', '.vVWVv.', '..vVv..', '.......'],   // riveted dwarven round
   arcane: ['.hhhhh.', 'hcccccd', 'hccWccd', 'hcWHWcd', 'hccWccd', '.hcccd.', '.hcccd.', '..hcd..', '...d...'], // a kite shield with a rune
 };
@@ -345,7 +348,7 @@ const CRACKS = ['.......', '.......', '...e...', '....e..', '...e...', '..e....'
 const REST = {
   fists: [8, 10, 0], xiphos: [8, 10, -1.1], gladius: [8, 10, -1.1], dory: [8, 10, -1.5708], trident: [8, 10, -1.5708],
   daneaxe: [8, 10, -1.9], handaxe: [8, 10, -1.3], hammer: [8, 10, -1.9], torch: [8, 10, -1.2], bow: [9, 9, 'aim'],
-  jav: [8, 10, -1.5708], pilum: [8, 10, -1.5708], staff: [8, 10, -1.5708], khopesh: [8, 10, -1.1], pickaxe: [8, 10, -1.9], stone: [8, 10, 0], firepot: [8, 10, 0], frost: [8, 10, 0], boulder: [6, -3, 0],
+  jav: [8, 10, -1.5708], pilum: [8, 10, -1.5708], staff: [8, 10, -1.5708], khopesh: [8, 10, -1.1], fan: [8, 10, -1.1], pickaxe: [8, 10, -1.9], stone: [8, 10, 0], firepot: [8, 10, 0], frost: [8, 10, 0], boulder: [6, -3, 0],
 };
 const POINTY = new Set(['dory', 'trident', 'jav', 'pilum']);
 
@@ -367,7 +370,7 @@ const DIGITS = {
   0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001',
   5: '111100111001111', 6: '111100111101111', 7: '111001010010010', 8: '111101111101111', 9: '111101111001111',
   '+': '000010111010000',
-  B: '110101110101110', R: '110101110101101', E: '111100110100111', A: '010101111101101', K: '101101110101101',
+  B: '110101110101110', S: '111100111001111', W: '101101101111101', P: '110101110100100', F: '111100110100100', U: '101101101101111', '^': '010111010010010', ' ': '000000000000000', R: '110101110101101', E: '111100110100111', A: '010101111101101', K: '101101110101101',
 };
 
 // ---------------------------------------------------------------- themes
@@ -443,6 +446,16 @@ THEMES.caves = { // dark rock, timbered tunnels, an underground lake
   water: [[30, 60, 90], [90, 150, 190]], waterA: 0.7,
   shadow: 'rgba(0,0,0,0.4)', glow: [255, 170, 90],
 };
+THEMES.sky = { // pale cliffs with green tops, red-lacquered posts, rope bridges over the clouds
+  letter: '#173a63',
+  stone: ['#d8d4cc', '#cfcac0', '#e0dcd4'], fleck: '#bdb6aa', vein: '#c4bcae', lit: '#f4f2ee', dark: '#a8a296',
+  top: ['#9ad06a', '#6aa848'], under: ['#8a8478', '#6e6a62'], grass: ['#b4e07a', '#7ab84e'], flower: '#ff8ab0',
+  plat: ['#c8a070', '#a07848', '#7a5630', '#5a3c20'],
+  col: ['#d8443a', '#b02e26', '#8a2018', '#f0c050'],
+  bush: ['#16300e', '#2e5a1e', '#4a8030', '#7ab048', '#d8f0a0'],
+  water: [[80, 160, 220], [180, 230, 255]], waterA: 0.6,
+  shadow: 'rgba(40,60,110,0.25)', glow: [255, 220, 150],
+};
 const CRATER = [330, 150]; // the volcano's crater in the background
 const CRYSTAL_COLS = [['#7ff0f0', '#c8ffff', '#3aa8c0'], ['#d090ff', '#f0d0ff', '#8a50c8']];
 // Teleporter colours, in cycle order 1 -> 2 -> 3.
@@ -508,7 +521,7 @@ function roundTree(P, x, base, r, col, lit, trunk) {
 // One full day lasts DAY_TICKS game ticks and runs off the host's clock, so everyone sees the same time.
 // The phase goes 0 (sunrise) -> 0.25 (noon) -> 0.5 (sunset) -> 0.75 (midnight).
 export const DAY_TICKS = 60 * 240;
-const HORIZON = { greece: 214, rome: 236, norse: 250, arcane: 232, egypt: 238, volcano: 228, caves: 200 };
+const HORIZON = { sky: 300, greece: 214, rome: 236, norse: 250, arcane: 232, egypt: 238, volcano: 228, caves: 200 };
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function daylight(ph) {
   const e = Math.sin(ph * Math.PI * 2);           // height of the sun
@@ -624,6 +637,22 @@ function buildScenery(theme) {
     sc.ridge(x => 262 + wave(x, [0.025, 10, 1], [0.08, 3, 0]), (x, y, t) => y - t < 2 ? [110, 210, 170] : [44, 38, 80]);
     for (let x = 12; x < W; x += 30 + Math.floor(hash(x, 3) * 40)) crystal(x, 268 + Math.round(wave(x, [0.025, 10, 1])), 8 + Math.floor(hash(x, 9) * 12), hash(x, 1) > 0.5 ? [110, 230, 230] : [200, 130, 255]);
     sc.ridge(x => 292 + wave(x, [0.04, 4, 2]), (x, y, t) => y - t < 2 ? [90, 190, 150] : [30, 26, 58]);
+  } else if (theme === 'sky') {
+    sky.grad(['#2a6ad0', '#3f86e0', '#68a8ec', '#9ccaf4', '#d4ecfa', '#f4fbff'], 0, 300);
+    // distant floating islands, some with waterfalls, hazy with distance
+    const isle = (cx, cy, w, col, fall) => {
+      for (let x = cx - w; x <= cx + w; x++) {
+        const d = Math.abs(x - cx) / w, top = cy - Math.round(wave(x, [0.25, 1, cx]) + (1 - d) * 3), bot = cy + Math.round((1 - d * d) * w * 0.8);
+        for (let y = top; y <= bot; y++) sc.set(x, y, y - top < 2 ? mix(col, [150, 210, 120], 0.6) : col);
+      }
+      if (fall) for (let y = cy + 2; y < cy + w * 3; y++) for (let k = 0; k < 2; k++) sc.set(fall + k, y, mix([230, 245, 255], col, (y - cy) / (w * 3)));
+    };
+    isle(90, 120, 18, [150, 170, 200], 96); isle(250, 70, 10, [170, 190, 215]); isle(420, 140, 26, [140, 162, 196], 410); isle(580, 90, 14, [160, 180, 210]);
+    // a pagoda on the big one
+    for (let k = 0; k < 4; k++) { const y = 114 - k * 9, w = 12 - k * 2; for (let x = 420 - w; x <= 420 + w; x++) { sc.set(x, y, [170, 70, 70]); sc.set(x, y + 1, [140, 60, 60]); } for (let yy = y + 2; yy < y + 9; yy++) for (let x = 420 - w + 3; x <= 420 + w - 3; x++) sc.set(x, yy, [200, 190, 180]); }
+    // banks of cloud, lower and nearer as they go down
+    for (const [y0, col, amp] of [[250, [232, 242, 252], 6], [275, [244, 250, 255], 8], [300, [255, 255, 255], 6]])
+      sc.ridge(x => y0 + wave(x, [0.05, amp, y0], [0.13, amp / 2, 1]) - Math.abs(Math.sin(x * 0.021 + y0)) * 10, (x, y, t) => (y - t < 2 ? [255, 255, 255] : col));
   } else if (theme === 'egypt') {
     sky.grad(['#2a6cb0', '#4a90cc', '#86b8dc', '#c8dce0', '#f2e4c0'], 0, 238);
     sc.ridge(x => 234 + wave(x, [0.012, 8, 0], [0.04, 3, 1]), (x, y, t) => y - t < 2 ? [240, 216, 168] : [226, 194, 140]);
@@ -721,7 +750,7 @@ function wantsBack(tx, ty) {
   if (t === 'H' || t === '|' || t === 'f') return back(tx - 1, ty) || back(tx + 1, ty) || (t === 'H' && isSolid(tx - 1, ty) && isSolid(tx + 1, ty));
   return false;
 }
-const DEEP = { greece: [70, 48, 28], rome: [80, 44, 22], norse: [8, 14, 30], arcane: [18, 14, 32], egypt: [110, 60, 20], volcano: [10, 4, 4], caves: [6, 6, 12] };
+const DEEP = { sky: [60, 70, 100], greece: [70, 48, 28], rome: [80, 44, 22], norse: [8, 14, 30], arcane: [18, 14, 32], egypt: [110, 60, 20], volcano: [10, 4, 4], caves: [6, 6, 12] };
 
 function buildTiles(T, theme) {
   const [tc, g] = canvas(W, H), [dc, dg] = canvas(W, H), [sc, sg] = canvas(W, H), [wc, wg] = canvas(W, H);
@@ -759,7 +788,7 @@ function buildTiles(T, theme) {
       if (!solid(tx + 1, ty)) px(g, X + 7, Y, 1, 8, T.dark);
       if (!covered(tx, ty - 1)) {
         px(g, X, Y, 8, 1, T.top[0]); px(g, X, Y + 1, 8, 1, T.top[1]);
-        if (theme === 'greece' && tile(tx, ty - 1) !== '~') {
+        if ((theme === 'greece' || theme === 'sky') && tile(tx, ty - 1) !== '~') {
           for (let i = 0; i < 8; i++) if (hash(X + i, Y) > 0.72) { px(g, X + i, Y - 1, 1, 1, T.grass[hash(i, X) > 0.5 ? 0 : 1]); if (hash(X + i, Y + 9) > 0.92) px(g, X + i, Y - 2, 1, 1, T.flower); }
         } else if (theme === 'volcano') { // embers glowing in the cinders
           for (let i = 0; i < 8; i++) if (hash(X + i, Y + 4) > 0.9) px(g, X + i, Y + 1, 1, 1, '#ff7a2a');
@@ -771,6 +800,10 @@ function buildTiles(T, theme) {
       if (!isSolid(tx, ty + 1)) {
         if (theme === 'greece') { for (let i = 0; i < 8; i += 2) px(g, X + i, Y + 6, 1, 1, T.under[0]); px(g, X, Y + 7, 8, 1, T.under[1]); }
         else px(g, X, Y + 7, 8, 1, T.under[0]);
+        if (theme === 'sky' && ty >= 20) for (let i = 0; i < 8; i++) { // roots and vines hanging under the islands
+          const r = hash(X + i, Y + 3);
+          if (r > 0.8) { const len = 1 + Math.floor(hash(i, X + 1) * 7); for (let k = 0; k < len; k++) px(g, X + i, Y + 8 + k, 1, 1, k % 3 === 2 ? '#7ab84e' : '#4a7a30'); }
+        }
         if (theme === 'norse' && tile(tx, ty + 1) !== '~') for (let i = 0; i < 8; i++) {
           const r = hash(X + i, Y + 7);
           if (r > 0.72) { const len = 1 + Math.floor(hash(i, X) * 3.5); for (let k = 0; k < len; k++) px(g, X + i, Y + 8 + k, 1, 1, T.icicle[k === len - 1 ? 1 : 0]); }
@@ -788,11 +821,13 @@ function buildTiles(T, theme) {
           px(g, X + i, Y + j, 1, 1, col);
         }
         if (wet) continue;
-        if (theme === 'greece' && hash(X + i, Y) > 0.6) px(g, X + i, Y + top - 1, 1, 1, T.grass[hash(i, X) > 0.5 ? 0 : 1]);
+        if ((theme === 'greece' || theme === 'sky') && hash(X + i, Y) > 0.6) px(g, X + i, Y + top - 1, 1, 1, T.grass[hash(i, X) > 0.5 ? 0 : 1]);
         if (theme === 'norse' && hash(X + i, Y + 2) > 0.5) px(g, X + i, Y + top - 1, 1, 1, T.top[0]);
       }
     } else if (t === 'a') {
       g.drawImage(cached('amphora', () => makeSprite(AMPHORA)), X + 1, Y);
+    } else if (t === 'u') { // an updraft vent: a stone ring set in the ground
+      px(dg, X, Y + 6, 8, 2, T.stone[1]); px(dg, X, Y + 6, 8, 1, T.lit); px(dg, X + 2, Y + 6, 4, 1, '#5a6a80');
     } else if (t === 'c') { // a cluster of glowing crystals
       const C = CRYSTAL_COLS[Math.floor(hash(tx, ty) * 2)];
       for (const [cx, h] of [[2, 4], [4, 7], [6, 3]]) for (let k = 0; k < h; k++) { const hw = k < h - 1 ? 1 : 0; for (let i = -hw; i <= hw; i++) px(dg, X + cx + i, Y + 7 - k, 1, 1, i < 0 ? C[1] : i > 0 ? C[2] : C[0]); }
@@ -930,6 +965,15 @@ function bushLayer(T, theme) {
 
 // Static previews for the menu.
 const sandCells = () => { const out = []; for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (tile(x, y) === 'q') out.push([x, y, tile(x, y - 1) !== 'q']); return out; };
+// A weapon's picture for the HUD (what's in your hands), scaled up crisp.
+export function weaponIcon(w, theme, scale = 3) {
+  return cached(`icon${w}${theme}${scale}`, () => {
+    const src = w === 'shield' ? makeSprite(SHIELD_ART[theme] || SHIELD_ART.greece, '#8a7a66') : weaponSprite(w, theme);
+    const [c, g] = canvas(src.width * scale, src.height * scale);
+    g.drawImage(src, 0, 0, c.width, c.height);
+    return c.toDataURL();
+  });
+}
 export function mapPreview() {
   const theme = mapTheme, T = THEMES[theme];
   const { sky, scene } = buildScenery(theme), { tiles, deco } = buildTiles(T, theme);
@@ -1044,6 +1088,7 @@ function paintFigure(S, p, theme, t, ox, oy) {
     if (!p.g) P(3, 15, 5, 1, L);
   } else for (const [lx, lift] of legs) { P(lx, 12, 2, 3 - lift, cls.leg); P(lx, 15 - lift, 2, 1, cls.boot); }
 
+  if (p.cl && p.w === 'boulder') S.drawImage(weaponSprite('boulder', theme), ox - 2, oy + 2); // carried on the back while climbing
   S.drawImage(bodySprite(p.ch, p.c), ox, oy + bob);
 
   const pose = poseFor(p, aim), [hx, hy] = pose.h, w = p.w || 'fists';
@@ -1113,12 +1158,11 @@ export function portrait(ch, colorIndex, scale = 3) {
 }
 
 // ---------------------------------------------------------------- renderer
-function wrapOffsets(x, y, m) {
-  const xs = [0], ys = [0];
+function wrapOffsets(x, y, m) { // left/right only: the world never wraps top to bottom
+  const xs = [0];
   if (x < m) xs.push(W); if (x > W - m) xs.push(-W);
-  if (y < m) ys.push(H); if (y > H - m) ys.push(-H);
   const out = [];
-  for (const a of xs) for (const b of ys) out.push([a, b]);
+  for (const a of xs) out.push([a, 0]);
   return out;
 }
 const BUSY = new Set(['windup', 'strike', 'twind', 'dash']);
@@ -1242,6 +1286,8 @@ export class Renderer {
         case 'dig': B(16, [this.T.stone[0], this.T.dark, this.T.fleck], 1.8, 0.8); sfx.thud(); break;
         case 'ember': B(8, ['#ffd27a', '#ff7a1a', '#ff4a1a'], 1.4, 0.6); sfx.sizzle(); break;
         case 'lava': B(12, ['#ffd27a', '#ff7a1a', '#ff4a1a'], 2, 1); sfx.sizzle(); break;
+        case 'gust': B(10, ['#ffffff', '#dfeefa'], 1.2, 1); sfx.throw(); break;
+        case 'ringout': B(24, ['#ffffff', '#dfeefa', '#c8dcf0'], 2.2, 1); sfx.wave(); break;
         case 'tele': for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; this.particles.push({ x: e.x + Math.cos(a) * 4, y: e.y + Math.sin(a) * 7, vx: Math.cos(a) * 0.8, vy: Math.sin(a) * 0.8, l: 20, c: i & 1 ? '#ffffff' : PORTAL_COLS[e.v || 0], gr: 0 }); } if (e.v !== undefined && this._teleT !== this.t) { this._teleT = this.t; sfx.tele(); } break;
         case 'swim': this.particles.push({ x: e.x, y: e.y, vx: 0, vy: -0.4, l: 30, c: '#d8f6ff', gr: -0.004 }); break;
         case 'swing': sfx.swing(); break;
@@ -1257,12 +1303,13 @@ export class Renderer {
     const T = THEMES[theme];
     const { tiles, deco } = buildTiles(T, theme);
     this.tiles = tiles; this.deco = deco; this.bushes = buildBushes(T, theme);
-    this.water = []; this.braziers = []; this.wetSlopes = []; this.sand = sandCells(); this.crystals = [];
+    this.water = []; this.braziers = []; this.wetSlopes = []; this.sand = sandCells(); this.crystals = []; this.vents = [];
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       if (isWater(x, y)) this.water.push([x, y, !isWater(x, y - 1)]);
       if (isSlope(x, y) && (isWater(x, y - 1) || isWater(x - 1, y) || isWater(x + 1, y))) this.wetSlopes.push([x, y, !isWater(x, y - 1), tile(x, y) === '/']);
       if (tile(x, y) === 'f') this.braziers.push([x, y]);
       if (tile(x, y) === 'c') this.crystals.push([x, y]);
+      if (tile(x, y) === 'u') this.vents.push([x, y]);
     }
   }
 
@@ -1277,6 +1324,7 @@ export class Renderer {
     this.portals = [];
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const c = tile(x, y); if (c === '1' || c === '2' || c === '3') this.portals.push([x, y, +c - 1]); }
     const n = { norse: 140, rome: 40, arcane: 50, egypt: 70, volcano: 120 }[theme] || 0;
+    this.clouds2 = theme === 'sky' ? Array.from({ length: 5 }, (_, i) => ({ x: Math.random() * W, y: 30 + i * 40 + Math.random() * 20, s: 0.05 + Math.random() * 0.06, img: makeCloud(20 + Math.floor(Math.random() * 30), i + 7) })) : [];
     for (let i = 0; i < n; i++) this.weather.push({ x: Math.random() * W, y: Math.random() * H, s: 0.2 + Math.random() * 0.5, p: Math.random() * 6 });
     this.clouds = theme === 'greece' ? Array.from({ length: 6 }, (_, i) => ({ x: Math.random() * W, y: 18 + i * 22 + Math.random() * 10, s: 0.03 + Math.random() * 0.05, img: makeCloud(18 + Math.floor(Math.random() * 26), i) })) : [];
   }
@@ -1294,6 +1342,7 @@ export class Renderer {
     }
     g.globalAlpha = 1;
     if (this.theme !== 'caves') drawCelestial(g, this.theme, ph);
+    for (const c of this.clouds2 || []) { const x = Math.round(mod(c.x + t * c.s, W + 80) - 60); g.drawImage(c.img, x, Math.round(c.y)); }
     if (this.theme === 'greece') {
       for (const c of this.clouds) { const x = Math.round(mod(c.x + t * c.s, W + 80) - 60); g.drawImage(c.img, x, Math.round(c.y)); }
     } else if (this.theme === 'norse' && L.night > 0.05) { // the aurora only shows in the dark
@@ -1356,6 +1405,45 @@ export class Renderer {
     g.globalCompositeOperation = 'source-over';
   }
 
+  // Sky Isles: a sea of clouds rolling along the bottom, in front of anyone who falls into it.
+  drawCloudSea(g) {
+    if (this.theme !== 'sky') return;
+    const t = this.t, base = (ROWS - 5) * TILE;
+    for (const [off, col, sp, amp] of [[0, '#dfeefa', 0.15, 6], [10, '#f2f8ff', 0.25, 5], [22, '#ffffff', 0.4, 4]]) {
+      g.fillStyle = col;
+      for (let x = 0; x < W; x++) {
+        const xx = x + t * sp, top = base + off - Math.round(Math.abs(Math.sin(xx * 0.045)) * amp + Math.sin(xx * 0.11) * 2);
+        g.fillRect(x, top, 1, H - top);
+      }
+    }
+  }
+
+  // Little key hints: "W" over a teleporter you're standing in, "F SWAP" over an item you can't just pick
+  // up because your hands (or shield arm) are full.
+  drawPrompts(g, view, me) {
+    if (!me || me.s === 'dead' || me.s === 'wait') return;
+    const K = this.keys || { up: 'W', grab: 'F' }, cx = me.x + PW / 2, bob = Math.round(Math.sin(this.t * 0.12));
+    const fx = Math.floor(cx / TILE), fy = Math.floor((me.y + PH - 1) / TILE), pt = tile(fx, fy);
+    if (this.portals.length > 1 && (pt === '1' || pt === '2' || pt === '3')) this.hint(g, fx * TILE + 4, fy * TILE - 24 + bob, [K.up, '^'].filter(Boolean).join(' '));
+    let best = null, bd = 99;
+    for (const it of view.it || []) {
+      if (!it.r || it.w === 'arrow') continue;
+      const dx = Math.abs(wdelta(cx, it.x, W)), dy = Math.abs(me.y + PH / 2 - it.y);
+      if (dx >= 8 || dy >= 10 || dx >= bd) continue;
+      const full = it.w === 'shield' ? me.sh > 0 : me.w !== 'fists' && !(WEAPONS[it.w] && WEAPONS[it.w].stack && it.w === me.w);
+      if (full) { best = it; bd = dx; }
+    }
+    if (best) this.hint(g, best.x, best.y - 12 + bob, [K.grab, 'SWAP'].filter(Boolean).join(' '));
+  }
+
+  hint(g, x, y, txt) {
+    const w = txt.length * 4 + 3, X = Math.round(x - w / 2), Y = Math.round(y);
+    g.fillStyle = 'rgba(20,16,14,0.78)'; g.fillRect(X, Y, w, 9); g.fillRect(X + 1, Y - 1, w - 2, 11);
+    g.fillStyle = '#ffe7a8';
+    let xx = X + 2;
+    for (const ch of txt) { const d = DIGITS[ch]; if (d) for (let i = 0; i < 15; i++) if (d[i] === '1') g.fillRect(xx + (i % 3), Y + 2 + Math.floor(i / 3), 1, 1); xx += 4; }
+  }
+
   // Quicksand: drawn over anyone in it, so they look sunk in; the surface slowly churns.
   drawSand(g) {
     if (!this.sand || !this.sand.length) return;
@@ -1413,6 +1501,7 @@ export class Renderer {
         w.y += (ember ? -0.4 : 0.25) * w.s * k * 2; w.x += Math.sin(t * 0.02 + w.p) * 0.2 * k;
         g.fillStyle = ember ? ((t + w.p * 30) % 40 < 20 ? '#ffb040' : '#ff6a20') : w.s > 0.45 ? '#8a7e7c' : '#5e5452';
       }
+      else if (this.theme === 'sky') { w.x += (0.15 + w.s * 0.3) * k; w.y += Math.sin(t * 0.02 + w.p) * 0.1 * k; g.fillStyle = '#ffffff'; }
       else if (this.theme === 'caves') { w.y += Math.sin(t * 0.01 + w.p) * 0.05 * k; w.x += Math.cos(t * 0.008 + w.p) * 0.05 * k; g.fillStyle = '#8a8078'; }
       else if (this.theme === 'arcane') { w.y -= w.s * 0.3 * k; w.x += Math.sin(t * 0.03 + w.p) * 0.2 * k; g.fillStyle = (t + w.p * 40) % 90 < 45 ? '#c8f8ff' : '#e4c8ff'; }
       else { w.y += Math.sin(t * 0.01 + w.p) * 0.08 * this.dt; w.x += w.s * 0.4 * this.dt; g.fillStyle = (t + w.p * 40) % 120 < 60 ? '#fff0c0' : '#e8c890'; }
@@ -1452,6 +1541,11 @@ export class Renderer {
   }
 
   drawItemImg(it) {
+    if (it.r) { // things lying around glow softly, so they stand out (and show up in the dark)
+      const pulse = 0.5 + 0.5 * Math.sin(this.t * 0.06 + it.i);
+      for (const [dx] of wrapOffsets(it.x, it.y, 10)) this.glow(this.g, it.x + dx, it.y, 7, 0.035 + 0.03 * pulse);
+      if (this.dt && Math.random() < 0.015) this.particles.push({ x: it.x + (Math.random() - 0.5) * 8, y: it.y - 2 - Math.random() * 3, vx: 0, vy: -0.15, l: 20, c: '#fff4d0', gr: 0 });
+    }
     const g = this.g, wp = it.w === 'shield' ? null : WEAPON_ART[it.w];
     const img = it.w === 'shield' ? cached('shItem' + this.theme, () => makeSprite(SHIELD_ART[this.theme] || SHIELD_ART.greece, '#8a7a66')) : wp && weaponSprite(it.w, this.theme);
     if (!img) return;
@@ -1606,6 +1700,12 @@ export class Renderer {
     }
     this.drawPortals(g);
     this.wind = view ? view.wd || 0 : 0;
+    for (const [x, y] of this.vents) { // updraft: streaks of air rising
+      for (let k = 0; k < 4; k++) {
+        const h = 40, yy = (y + 1) * TILE - 2 - ((this.t * 1.6 + k * h / 4) % h), xx = x * TILE + 1 + ((k * 3 + Math.floor(this.t / 9)) % 6);
+        g.globalAlpha = 0.5 * (1 - ((y + 1) * TILE - yy) / h); g.fillStyle = '#ffffff'; g.fillRect(xx, Math.round(yy), 1, 3); g.globalAlpha = 1;
+      }
+    }
     this.myId = myId;
     for (const [x, y] of this.crystals) { // crystals glow and now and then twinkle
       this.glow(g, x * TILE + 4, y * TILE + 4, 12, 0.03);
@@ -1635,7 +1735,9 @@ export class Renderer {
       this.drawWater(g);
       this.drawSand(g);
       this.drawBushes(g);
+      this.drawCloudSea(g);
       this.drawEffects(g);
+      this.drawPrompts(g, view, players.find(p => p.i === myId));
       for (const p of players) if (p.s !== 'dead' && (p.bn || p.w === 'torch' || p.lt)) this.lights.push([p.x + PW / 2, p.y + 4, p.bn ? 14 : 12]);
       const me = players.find(p => p.i === myId);
       const inDark = p => this.theme === 'caves' && p.i !== myId && !(p.bn || p.w === 'torch' || p.lt) && (!me || Math.hypot(wdelta(me.x, p.x, W), me.y - p.y) > 44);
@@ -1648,6 +1750,7 @@ export class Renderer {
       this.drawWater(g);
       this.drawSand(g);
       this.drawBushes(g);
+      this.drawCloudSea(g);
       if (this.theme === 'caves') this.drawDark(g);
     }
     this.drawWeather(g);
@@ -1709,7 +1812,7 @@ export class Renderer {
     this.particles = this.particles.filter(q => (q.l -= this.dt) > 0);
     for (const q of this.particles) {
       for (let k = 0; k < this.dt; k++) { q.vy += q.gr; q.vx *= 0.98; q.x += q.vx; q.y += q.vy; }
-      g.fillStyle = q.c; g.fillRect(Math.round(mod(q.x, W)), Math.round(mod(q.y, H)), 1, 1);
+      g.fillStyle = q.c; g.fillRect(Math.round(mod(q.x, W)), Math.round(q.y), 1, 1);
     }
     this.rings = this.rings.filter(r => (r.r += 2.2 * this.dt) < r.max);
     for (const r of this.rings) {

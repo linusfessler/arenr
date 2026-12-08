@@ -23,6 +23,14 @@
     <label>Your fighter</label>
     <div id="chars" class="grid"></div>
     <p id="charDesc" class="dim"></p>
+    <div id="lobby" hidden>
+      <label>Lobby <b id="lobbyCode"></b></label>
+      <ul id="lobbyList"></ul>
+      <img id="lobbyMap" alt="" hidden>
+      <span id="lobbyMapName" class="dim" hidden></span>
+      <p id="lobbyNote" class="dim"></p>
+      <div class="maprow"><button id="lobbyCopy" class="secondary">Copy invite link</button><button id="lobbyLeave" class="danger">Leave lobby</button></div>
+    </div>
     <div id="mapSection">
       <label>Arena</label>
       <div id="maps" class="grid maps"></div>
@@ -35,7 +43,7 @@
     <p id="status"></p>
     <div class="keys" id="keysHelp"></div>
     <div class="keys" id="touchHelp" hidden>
-      <div><b>Left thumb</b>: drag anywhere to move, push up to climb ladders. <b>JUMP</b> button to jump.</div>
+      <div><b>Left thumb</b>: drag anywhere to move, push up to climb ladders and use teleporters. <b>JUMP</b> button to jump.</div>
       <div><b>Right thumb</b>: ATTACK, SHIELD, SKILL. Attacks aim at the nearest enemy automatically, or drag from the button to aim.</div>
       <div class="dim">Play in landscape for the best view.</div>
     </div>
@@ -49,6 +57,7 @@
       <button id="room" title="Copy invite link"></button>
     </div>
     <div id="banner"></div>
+    <div id="hand" hidden><img id="handImg" alt=""><div><b id="handName"></b><small id="handSub"></small><i id="handShield"></i></div></div>
     <div id="pause" class="panel" hidden>
       <h2>Menu</h2>
       <button id="resumeBtn">Resume</button>
